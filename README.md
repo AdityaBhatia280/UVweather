@@ -64,8 +64,9 @@ js/uv-model.js      sun position, clear-sky UV model, categories, colours, burn 
 js/data.js          the UV method, API calls, global + regional CAMS grids (global cached 1 h)
 js/map.js           MapLibre map, GPU UV layer, contours, peak marker, hover probe
 js/app.js           timeline, search, panel rendering, hotspots, reminder
-assets/                 official Project Lumin logos: lumin-lockup.png (header), lumin-icon.png,
-                        lumin-wordmark.png, favicon / app icons; originals in assets/src/
+assets/                 official Project Lumin logos. *-reverse.png = cream/orange versions used on the
+                        dark UI; lumin-lockup/icon/wordmark.png = standard navy versions for light
+                        backgrounds; favicon/app icons on navy; untouched originals in assets/src/
 ```
 
 ## Run locally

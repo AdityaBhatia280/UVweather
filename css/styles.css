@@ -65,16 +65,15 @@ a { color: var(--gold); }
   display: flex; gap: 12px; align-items: flex-start; z-index: 1000; pointer-events: none;
 }
 .topbar > * { pointer-events: auto; }
-/* Official Project Lumin lockup on the brand off-white, so the navy logo reads on the dark UI */
+/* Official Project Lumin lockup, reversed (cream + orange) for the dark UI */
 .brand {
-  display: flex; align-items: center; gap: 12px; height: 48px; padding: 0 14px 0 10px; border-radius: 16px;
-  text-decoration: none; background: var(--cream); flex: none;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(22, 50, 109, 0.08);
+  display: flex; align-items: center; gap: 12px; height: 48px; padding: 0 14px 0 12px; border-radius: 16px;
+  text-decoration: none; flex: none;
 }
-.brand-logo { height: 39px; width: auto; display: block; }
+.brand-logo { height: 34px; width: auto; display: block; }
 .brand-tag {
-  font: 700 11px/1 var(--display); letter-spacing: 0.08em; text-transform: uppercase; color: var(--navy);
-  padding-left: 12px; border-left: 1.5px solid rgba(22, 50, 109, 0.18); white-space: nowrap;
+  font: 700 11px/1 var(--display); letter-spacing: 0.08em; text-transform: uppercase; color: var(--cream);
+  padding-left: 12px; border-left: 1.5px solid rgba(255, 249, 243, 0.2); white-space: nowrap;
 }
 .brand-tag::before { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #ff8000; margin-right: 6px; vertical-align: 1px; }
 
@@ -122,7 +121,7 @@ a { color: var(--gold); }
 .empty h2 { font: 600 22px/1.2 var(--display); margin: 18px 0 8px; }
 .empty p { color: var(--muted); margin: 0 0 18px; }
 .empty-mark {
-  width: 96px; height: 96px; margin: 6px auto 0; border-radius: 26px; background: var(--cream);
+  width: 96px; height: 96px; margin: 6px auto 0; border-radius: 26px; background: var(--navy);
   display: grid; place-items: center;
   box-shadow: 0 0 0 10px rgba(244, 167, 48, 0.08), 0 0 60px rgba(244, 167, 48, 0.35);
   animation: breathe 4s ease-in-out infinite;
@@ -340,7 +339,7 @@ a { color: var(--gold); }
   :root { --gap: 10px; }
   .topbar { flex-wrap: wrap; gap: 8px; }
   .brand { height: 42px; padding: 0 10px; gap: 9px; }
-  .brand-logo { height: 28px; }
+  .brand-logo { height: 27px; }
   .brand-tag { font-size: 10px; padding-left: 9px; }
   .search { order: 3; flex: 1 0 100%; max-width: none; height: 44px; }
   .layers { margin-left: auto; }
