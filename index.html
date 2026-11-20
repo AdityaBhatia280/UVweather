@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Lumin UV — Live UV Map</title>
+  <meta name="description" content="Project Lumin's live UV tracker: a world map of UV levels, hourly forecasts, and sun-safety guidance for anywhere on Earth." />
+  <meta name="theme-color" content="#0a1633" />
+  <link rel="icon" href="assets/favicon.png" type="image/png" />
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div id="map" aria-label="World UV map"></div>
+
+  <!-- Brand + search -->
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Project Lumin UV Tracker">
+      <img class="brand-logo" src="assets/lumin-lockup.png" alt="Project Lumin" />
+      <span class="brand-tag">UV Tracker</span>
+    </a>
+
+    <div class="search glass" role="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="search" type="search" placeholder="Search a city, park, or beach…" autocomplete="off" aria-label="Search location" />
+      <button id="locate" class="icon-btn" title="Use my location" aria-label="Use my location">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7.5"/></svg>
+      </button>
+      <ul id="results" class="results glass" hidden></ul>
+    </div>
+
+  </header>
+
+  <!-- Side panel -->
+  <aside id="panel" class="panel glass" aria-live="polite">
+    <div class="sheet-handle" aria-hidden="true"></div>
+
+    <div id="empty" class="empty">
+      <div class="empty-mark"><img src="assets/lumin-icon.png" alt="" /></div>
+      <h2>Where are you heading?</h2>
+      <p>Tap anywhere on the map, search a place, or use your location to see its UV level, when it peaks, and how to stay protected.</p>
+      <button id="locate2" class="btn primary">Use my location</button>
+    </div>
+
+    <div id="details" hidden>
+      <div class="loc">
+        <div>
+          <h1 id="loc-name">—</h1>
+          <p id="loc-sub" class="muted">—</p>
+        </div>
+        <span id="loc-time" class="chip" hidden></span>
+      </div>
+
+      <div id="err" class="card err" hidden>
+        <p>We couldn't load the UV forecast for this spot. The free data service may be busy — give it a moment.</p>
+        <button id="retry" class="btn primary">Try again</button>
+      </div>
+
+      <section class="hero">
+        <div class="gauge">
+          <svg viewBox="0 0 220 130" aria-hidden="true">
+            <defs>
+              <linearGradient id="uvgrad" x1="0" x2="1">
+                <stop offset="0" stop-color="#3ecf8e"/>
+                <stop offset=".25" stop-color="#f9d342"/>
+                <stop offset=".5" stop-color="#f99a2c"/>
+                <stop offset=".72" stop-color="#ef4444"/>
+                <stop offset="1" stop-color="#a855f7"/>
+              </linearGradient>
+            </defs>
+            <path class="track" d="M20 115 A90 90 0 0 1 200 115" />
+            <path class="arc" id="gauge-arc" d="M20 115 A90 90 0 0 1 200 115" />
+            <circle id="gauge-dot" r="9" cx="20" cy="115" />
+          </svg>
+          <div class="gauge-center">
+            <div class="uv-num"><span id="uv-value">0</span><small id="uv-dec">.0</small></div>
+            <div class="uv-label">UV index · <span id="uv-when">now</span></div>
+          </div>
+        </div>
+        <div id="uv-cat" class="cat-pill">Low</div>
+        <p id="uv-advice" class="advice">—</p>
+      </section>
+
+      <section class="card window-card">
+        <div class="card-head">
+          <h3>Today's protection window</h3>
+          <span id="window-text" class="muted small"></span>
+        </div>
+        <div id="daybar" class="daybar"></div>
+        <div class="daybar-axis"><span>12a</span><span>6a</span><span>12p</span><span>6p</span><span>12a</span></div>
+      </section>
+
+      <section class="tiles">
+        <div class="tile">
+          <span class="tile-label">Time to sunburn</span>
+          <b id="burn">—</b>
+          <label class="skin">
+            Skin type
+            <select id="skin">
+              <option value="1">I · Very fair</option>
+              <option value="2">II · Fair</option>
+              <option value="3" selected>III · Medium</option>
+              <option value="4">IV · Olive</option>
+              <option value="5">V · Brown</option>
+              <option value="6">VI · Dark</option>
+            </select>
+          </label>
+        </div>
+        <div class="tile">
+          <span class="tile-label">Peak today</span>
+          <b id="peak">—</b>
+          <span id="peak-time" class="muted small">—</span>
+        </div>
+        <div class="tile">
+          <span class="tile-label">Clouds · Temp</span>
+          <b id="clouds">—</b>
+          <span id="cloud-note" class="muted small">—</span>
+        </div>
+        <div class="tile">
+          <span class="tile-label">Sunrise · Sunset</span>
+          <b id="sun-times">—</b>
+          <span id="daylight" class="muted small">—</span>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h3>Next 24 hours</h3>
+          <span class="muted small">tap a bar to scrub the map</span>
+        </div>
+        <div id="hourly" class="hourly"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><h3>7-day UV peaks</h3></div>
+        <ul id="daily" class="daily"></ul>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h3>Your sun-safe kit</h3>
+          <span id="kit-note" class="muted small"></span>
+        </div>
+        <ul id="kit" class="kit"></ul>
+        <div class="reapply">
+          <button id="reapply" class="btn">Start 2-hr sunscreen reminder</button>
+          <span id="reapply-status" class="muted small"></span>
+        </div>
+      </section>
+    </div>
+
+    <section class="card hotspots">
+      <div class="card-head">
+        <h3>Global hotspots</h3>
+        <span id="hot-when" class="muted small">right now</span>
+      </div>
+      <ol id="hot" class="hot"></ol>
+    </section>
+
+    <footer class="foot muted small">
+      <p><b>Project Lumin</b> — turning sun safety into a lifelong habit for youth.</p>
+      <p>UV = sun-position physics calibrated to ARPANSA ground measurements × cloud &amp; haze effects from the CAMS/ECMWF forecast (via <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a>), plus altitude. Forecasts can miss individual clouds — protect yourself whenever UV is 3+.</p>
+    </footer>
+  </aside>
+
+  <!-- Legend -->
+  <div class="legend glass" aria-label="UV scale">
+    <div class="legend-bar"></div>
+    <div class="legend-ticks"><span style="left:0%">0</span><span style="left:18.75%">3</span><span style="left:37.5%">6</span><span style="left:50%">8</span><span style="left:68.75%">11</span><span style="left:81.25%">13</span><span style="left:100%">16+</span></div>
+    <div class="legend-names"><span>Low</span><span>Moderate</span><span>High</span><span>V.High</span><span>Extreme →</span></div>
+    <div class="legend-extra"><span><i class="lg-line"></i>UV contour lines</span><span class="lg-src">Live forecast · updated hourly</span></div>
+  </div>
+
+  <!-- Timeline -->
+  <div class="timeline glass">
+    <button id="play" class="play" aria-label="Play UV animation">
+      <svg class="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+      <svg class="i-pause" viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>
+    </button>
+    <div class="tl-main">
+      <div class="tl-label">
+        <b id="tl-time">Now</b>
+        <span id="tl-sub" class="muted"></span>
+        <button id="tl-now" class="chip btn-chip" hidden>Back to now</button>
+      </div>
+      <div class="tl-track">
+        <input id="slider" type="range" min="-720" max="2880" step="15" value="0" aria-label="Map time" />
+        <div id="tl-ticks" class="tl-ticks"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="probe" class="probe" hidden></div>
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <script src="js/uv-model.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/map.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
